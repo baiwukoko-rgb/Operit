@@ -1495,7 +1495,9 @@ class EnhancedAIService private constructor(private val context: Context) {
     )
 
     private fun detectAndRepairTruncatedToolRound(content: String): TruncatedToolRoundRecovery? {
-        if (!content.contains("<tool", ignoreCase = true)) {
+        if (!content.contains("<tool", ignoreCase = true) &&
+            !content.contains("<tool_result", ignoreCase = true)
+        ) {
             return null
         }
 

@@ -229,7 +229,7 @@ object WaifuMessageProcessor {
             when (activeType) {
                 MarkdownProcessorType.XML_BLOCK -> {
                     val xml = block.toString()
-                    if (isRenderablePluginXmlContent(xml)) renderable.append(xml)
+                    if (isRenderablePluginXmlContent(xml) || isTransmissibleToolXml(xml)) renderable.append(xml)
                 }
                 MarkdownProcessorType.BLOCK_LATEX ->
                     renderable.append(ensureBlockLatexDelimiters(block.toString()))
@@ -801,6 +801,18 @@ object WaifuMessageProcessor {
             return true
         }
         return trimmed.contains("</$rawTagName>", ignoreCase = true)
+    }
+
+    /**
+     * Tool call/result XML is conversational ground truth and must survive the
+     * bubble stream (v3 patch A: transmit only, never recall emitted bubbles).
+     * Unclosed blocks never reach closeBlock before final, so partial tags stay buffered.
+     */
+    private fun isTransmissibleToolXml(raw: String): Boolean {
+        val trimmed = raw.trim()
+        if (!trimmed.startsWith("<")) return false
+        val name = ChatMarkupRegex.extractOpeningTagName(trimmed) ?: return false
+        return ChatMarkupRegex.isToolTagName(name) || ChatMarkupRegex.isToolResultTagName(name)
     }
 
     internal fun isRenderablePluginXmlBlock(block: StructuredAssistantContentParser.Block): Boolean {

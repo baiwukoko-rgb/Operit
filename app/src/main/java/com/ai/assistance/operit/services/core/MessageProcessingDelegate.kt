@@ -2010,6 +2010,19 @@ class MessageProcessingDelegate(
                 if (isWaifuModeEnabled) {
                     syncWaifuMessageMetrics(aiMessage.copy(completedAt = completedAt))
                     forceEmitScrollToBottom(chatId)
+                    // v3 patch C: persist final-state message when tool XML is present,
+                    // so history review does not stay on a stale streaming snapshot.
+                    // Appends only; never recalls already-emitted waifu bubbles.
+                    if (chatId != null && finalContent.containsToolTag()) {
+                        addMessageToChat(
+                            chatId,
+                            aiMessage.copy(
+                                content = finalContent,
+                                contentStream = null,
+                                completedAt = completedAt,
+                            )
+                        )
+                    }
                 } else {
                     // 普通模式，直接清理流
                     val finalMessage =
