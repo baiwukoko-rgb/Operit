@@ -21,6 +21,7 @@ import com.ai.assistance.operit.util.stream.TextStreamRevisionTracker
 import com.ai.assistance.operit.util.stream.applyRevisionEvents
 import com.ai.assistance.operit.util.TtsSegmenter
 import com.ai.assistance.operit.util.WaifuMessageProcessor
+import com.ai.assistance.operit.util.ChatMarkupRegex
 import com.ai.assistance.operit.util.WaifuSegmentMessageStore
 import com.ai.assistance.operit.data.preferences.ApiPreferences
 import com.ai.assistance.operit.data.preferences.CharacterCardManager
@@ -2013,7 +2014,7 @@ class MessageProcessingDelegate(
                     // v3 patch C: persist final-state message when tool XML is present,
                     // so history review does not stay on a stale streaming snapshot.
                     // Appends only; never recalls already-emitted waifu bubbles.
-                    if (chatId != null && finalContent.containsToolTag()) {
+                    if (chatId != null && ChatMarkupRegex.containsToolTag(finalContent)) {
                         addMessageToChat(
                             chatId,
                             aiMessage.copy(
